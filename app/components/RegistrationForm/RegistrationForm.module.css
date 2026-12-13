@@ -120,36 +120,19 @@
   position: relative;
   width: min(100%, 848px);
   margin: auto;
-  padding: 1.75rem 1rem 2rem;
+  padding: 0.85rem 1rem 2rem;
 }
 
 .intro {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem;
-  margin-bottom: 1.4rem;
-}
-
-.introText {
-  position: relative;
-  z-index: 1;
-}
-
-.eyebrow {
-  color: var(--color-gold);
-  font-size: var(--font-size-caption);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-}
-
-.eyebrow > span {
-  margin-right: 0.2rem;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
 }
 
 .intro h1 {
-  margin: 0.8rem 0 0.7rem;
+  margin: 0;
   font-family: var(--font-heading);
   font-size: clamp(1.85rem, 5.5vw, 2.75rem);
   font-weight: 450;
@@ -157,38 +140,15 @@
   letter-spacing: -0.045em;
 }
 
-.intro h1 > span {
-  color: var(--color-gold);
-}
-
-.introCopy {
-  max-width: 31ch;
-  color: var(--form-muted);
-  font-size: var(--font-size-label);
-  line-height: 1.8;
-}
-
-.introArt {
-  position: absolute;
-  top: 12px;
-  right: -10px;
-  width: 90px;
-  opacity: 0.5;
-  pointer-events: none;
-  transform: rotate(12deg);
-}
-
 .hat {
   display: block;
-  width: 100%;
+  width: 4.5rem;
   height: auto;
+  flex: none;
   filter: drop-shadow(
     0 8px 14px color-mix(in srgb, var(--color-void) 40%, transparent)
   );
-}
-
-.introArt > span {
-  display: none;
+  transform: rotate(12deg);
 }
 
 .feeSummary {
@@ -211,13 +171,6 @@
 .passLabel > span {
   color: var(--color-gold);
   font-size: 1.2rem;
-}
-
-.passLabel > small {
-  display: none;
-  color: var(--form-muted);
-  font-size: var(--font-size-caption);
-  letter-spacing: 0.06em;
 }
 
 .feeSummary > strong {
@@ -1064,13 +1017,6 @@
     width: 23px;
     height: 24px;
   }
-  .introCopy {
-    max-width: 35ch;
-  }
-  .introArt {
-    right: 0;
-    opacity: 0.8;
-  }
   .formActions > .primary {
     flex-grow: 0;
     margin-left: auto;
@@ -1097,50 +1043,13 @@
     display: block;
   }
   .main {
-    padding: 2.8rem 1.5rem 2rem;
+    padding: 1.15rem 1.5rem 2rem;
   }
-  .intro {
-    margin-bottom: 1.75rem;
-  }
-  .intro h1 br {
-    display: none;
-  }
-  .intro h1 > span {
-    display: block;
-    margin-top: 0.2rem;
-  }
-  .introCopy {
-    max-width: none;
-    font-size: var(--font-size-label);
-  }
-  .eyebrow {
-    font-size: var(--font-size-caption);
-  }
-  .introArt {
-    position: relative;
-    top: auto;
-    right: 0;
-    width: 140px;
-    flex-shrink: 0;
-    opacity: 1;
-  }
-  .introArt > span {
-    display: block;
-    margin-top: -0.5rem;
-    text-align: center;
-    color: var(--form-muted);
-    font-size: var(--font-size-caption);
-    line-height: 1.7;
-    transform: rotate(-12deg);
+  .hat {
+    width: 6rem;
   }
   .feeSummary {
     padding-block: 1.1rem;
-  }
-  .passLabel > small {
-    display: inline;
-    padding-left: 0.75rem;
-    margin-left: 0.5rem;
-    border-left: 1px solid var(--form-line);
   }
   .feeSummary > strong {
     font-size: 1.5rem;

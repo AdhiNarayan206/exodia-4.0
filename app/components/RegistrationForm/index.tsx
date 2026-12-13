@@ -177,39 +177,19 @@ export default function RegistrationForm({ apiUrl }: { apiUrl: string }) {
       </header>
       <main className={styles.main} id="main">
         <div className={styles.intro}>
-          <div className={styles.introText}>
-            <p className={styles.eyebrow}>
-              <span aria-hidden="true">✦</span> EXODIA 4.0 / REGISTRATION
-            </p>
-            <h1>
-              Your next chapter.
-              <br />
-              <span>A little more magical.</span>
-            </h1>
-            <p className={styles.introCopy}>
-              Come curious. Find your stack. Make something extraordinary.
-            </p>
-          </div>
-          <div className={styles.introArt} aria-hidden="true">
-            <Image
-              className={styles.hat}
-              src="/images/hero/sorting-hat.png"
-              alt=""
-              width={1254}
-              height={1254}
-              sizes="(min-width: 640px) 140px, 90px"
-            />
-            <span>
-              Every great story
-              <br />
-              starts somewhere.
-            </span>
-          </div>
+          <h1>Student registration</h1>
+          <Image
+            className={styles.hat}
+            src="/images/hero/sorting-hat.png"
+            alt=""
+            width={1254}
+            height={1254}
+            sizes="(min-width: 640px) 96px, 72px"
+          />
         </div>
         <div className={styles.feeSummary}>
           <span className={styles.passLabel}>
-            <span aria-hidden="true">✧</span> Student pass{" "}
-            <small>ONE STUDENT · ONE STACK</small>
+            <span aria-hidden="true">✧</span> Student pass
           </span>
           <strong>
             {formatRupees(checkout?.amount ?? form.amount)}
