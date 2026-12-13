@@ -413,23 +413,71 @@
   border-color: var(--color-error);
 }
 
-.fieldHint,
 .fieldError {
   display: block;
   font-size: var(--font-size-caption);
   line-height: 1.6;
-}
-
-.fieldHint {
-  color: var(--form-muted);
-}
-
-.fieldError {
   color: var(--color-error);
 }
 
 .fieldError:empty {
   display: none;
+}
+
+.couponInputRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.couponApply {
+  min-height: 48px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--form-line);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-label);
+}
+
+.couponChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.couponChip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding-inline-start: 0.65rem;
+  border: 1px solid var(--form-line);
+  border-radius: 7px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-caption);
+}
+
+.couponChip > span {
+  overflow-wrap: anywhere;
+}
+
+.couponChip button {
+  flex: none;
+  width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--form-muted);
+  font-size: 1.15rem;
+}
+
+.couponChip button:hover:not(:disabled) {
+  color: var(--color-text);
 }
 
 .errorSummary {

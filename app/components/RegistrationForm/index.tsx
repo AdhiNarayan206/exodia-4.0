@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Script from "next/script";
+import { useRef } from "react";
 import CodeSlots from "@/app/components/CodeSlots";
 import CollegeAutocomplete from "@/app/components/CollegeAutocomplete";
 import SlideCommit from "@/app/components/SlideCommit";
@@ -14,7 +15,6 @@ import {
   type StudentDetails,
 } from "@/app/lib/registration";
 import useRegistrationForm from "./useRegistrationForm";
-import { ambassadorCodeMaxLength } from "@/app/lib/ambassador-code";
 import styles from "./RegistrationForm.module.css";
 
 const labels: Record<keyof StudentDetails, string> = {
@@ -31,6 +31,7 @@ const stepLabels = ["Details", "Your stack", "Review", "Your pass"];
 
 export default function RegistrationForm({ apiUrl }: { apiUrl: string }) {
   const form = useRegistrationForm(apiUrl);
+  const couponInputRef = useRef<HTMLInputElement>(null);
   const { student, errors, checkout, step } = form;
   const stackTitle = stacks.find(
     (stack) => stack.id === student.stackId,
@@ -567,66 +568,76 @@ export default function RegistrationForm({ apiUrl }: { apiUrl: string }) {
                   </form>
                 )}
               </section>
-              <div className={styles.fields}>
-                {form.catalogue?.earlyBird && (
-                  <div className={styles.field}>
-                    <label htmlFor="early-bird-code">
-                      Early-bird code (optional)
-                    </label>
-                    <input
-                      id="early-bird-code"
-                      value={form.earlyBirdCode}
-                      maxLength={32}
-                      autoCapitalize="characters"
-                      spellCheck={false}
-                      aria-invalid={!!form.earlyBirdError}
-                      aria-describedby="early-bird-hint early-bird-error"
-                      disabled={form.busy}
-                      onChange={(event) =>
-                        form.setEarlyBirdCode(event.target.value)
-                      }
-                    />
-                    <span id="early-bird-hint" className={styles.fieldHint}>
-                      {form.catalogue.earlyBird.exhausted
-                        ? "Early-bird tickets are sold out."
-                        : `${form.catalogue.earlyBird.code} gives ${formatRupees(form.catalogue.earlyBird.discount)} off the first ${form.catalogue.earlyBird.limit} tickets redeemed with the code.`}
-                    </span>
-                    <span
-                      id="early-bird-error"
-                      className={styles.fieldError}
-                      aria-live="polite"
-                    >
-                      {form.earlyBirdError}
-                    </span>
-                    {form.earlyBirdError &&
-                      !form.catalogue.earlyBird.exhausted &&
-                      form.catalogue.earlyBird.remaining === 0 && (
-                        <button
-                          className={styles.textButton}
-                          type="button"
-                          disabled={form.busy}
-                          onClick={() => void form.loadCatalogue()}
-                        >
-                          Check early-bird availability
-                        </button>
-                      )}
-                  </div>
-                )}
-                <label className={styles.field} htmlFor="ambassador-code">
-                  <span>Campus ambassador code (optional)</span>
+              <form
+                className={styles.field}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void form
+                    .applyCoupon()
+                    .then(() => couponInputRef.current?.focus());
+                }}
+              >
+                <label htmlFor="coupon-code">Coupons</label>
+                <div className={styles.couponInputRow}>
                   <input
-                    id="ambassador-code"
-                    value={form.ambassadorCode}
-                    maxLength={ambassadorCodeMaxLength}
+                    ref={couponInputRef}
+                    id="coupon-code"
+                    value={form.couponDraft}
+                    maxLength={32}
+                    autoComplete="off"
                     autoCapitalize="characters"
+                    enterKeyHint="done"
                     spellCheck={false}
-                    disabled={form.busy}
+                    aria-invalid={!!form.couponError}
+                    aria-describedby={
+                      form.couponError ? "coupon-error" : undefined
+                    }
+                    disabled={form.busy && !form.couponApplying}
+                    readOnly={form.couponApplying}
                     onChange={(event) =>
-                      form.setAmbassadorCode(event.target.value)
+                      form.updateCouponDraft(event.target.value)
                     }
                   />
-                </label>
-              </div>
+                  <button
+                    className={styles.couponApply}
+                    type="submit"
+                    disabled={form.busy || !form.couponDraft.trim()}
+                  >
+                    {form.couponApplying ? "Applying…" : "Apply"}
+                  </button>
+                </div>
+                <span
+                  id="coupon-error"
+                  className={styles.fieldError}
+                  aria-live="polite"
+                >
+                  {form.couponError}
+                </span>
+                {form.coupons.length > 0 && (
+                  <ul
+                    className={styles.couponChips}
+                    aria-label="Applied coupons"
+                    aria-live="polite"
+                  >
+                    {form.coupons.map((coupon) => (
+                      <li className={styles.couponChip} key={coupon.code}>
+                        <span>{coupon.code}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove coupon ${coupon.code}`}
+                          disabled={form.busy}
+                          onClick={() => {
+                            form.removeCoupon(coupon.code);
+                            couponInputRef.current?.focus();
+                          }}
+                        >
+                          <span aria-hidden="true">×</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </form>
               <div className={styles.total}>
                 <div className={styles.reviewTitle}>
                   <span>YOUR STUDENT PASS</span>
@@ -648,7 +659,7 @@ export default function RegistrationForm({ apiUrl }: { apiUrl: string }) {
                       <dd>{formatRupees(form.baseAmount)}</dd>
                     </div>
                     <div>
-                      <dt>Early-bird discount</dt>
+                      <dt>Coupon discount</dt>
                       <dd>−{formatRupees(form.discount)}</dd>
                     </div>
                   </dl>
@@ -659,7 +670,7 @@ export default function RegistrationForm({ apiUrl }: { apiUrl: string }) {
                 </div>
               </div>
               {form.emailVerified &&
-                !form.earlyBirdError &&
+                !form.couponPending &&
                 (!form.catalogue?.salesOpen || !form.canPay) && (
                   <p className={styles.notice} role="status">
                     {form.scriptFailed

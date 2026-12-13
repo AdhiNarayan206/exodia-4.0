@@ -4,6 +4,7 @@ import {
   normalizeStudent,
   registrationPrice,
   validateStudent,
+  type AppliedCoupon,
   type Catalogue,
   type Checkout,
   type EmailVerification,
@@ -11,7 +12,6 @@ import {
   type StudentDetails,
 } from "@/app/lib/registration";
 import type { RazorpayResult } from "./RegistrationForm.types";
-import { normalizeAmbassadorCode } from "@/app/lib/ambassador-code";
 
 const emptyStudent: StudentDetails = {
   name: "",
@@ -62,8 +62,10 @@ export default function useRegistrationForm(apiUrl: string) {
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState("");
-  const [ambassadorCode, setAmbassadorCode] = useState("");
-  const [earlyBirdCode, setEarlyBirdCode] = useState("");
+  const [couponDraft, setCouponDraft] = useState("");
+  const [coupons, setCoupons] = useState<AppliedCoupon[]>([]);
+  const [couponError, setCouponError] = useState("");
+  const [couponApplying, setCouponApplying] = useState(false);
   const [busy, setBusy] = useState(false);
   const [scriptReady, setScriptReady] = useState(false);
   const [scriptFailed, setScriptFailed] = useState(false);
@@ -380,30 +382,64 @@ export default function useRegistrationForm(apiUrl: string) {
     (stack) => stack.id === student.stackId,
   );
   const baseAmount = selectedStack?.amount ?? registrationPrice;
-  const offer = catalogue?.earlyBird;
-  const promoCode = earlyBirdCode.trim().toUpperCase();
-  let earlyBirdError = "";
-  let discount = 0;
-  if (promoCode) {
-    if (!offer || promoCode !== offer.code) {
-      earlyBirdError =
-        "Enter a valid early-bird code, or remove it to continue.";
-    } else if (!offer.remaining) {
-      earlyBirdError = offer.exhausted
-        ? "Early-bird tickets are sold out. Remove the code to continue."
-        : "All early-bird tickets are currently reserved. Check again or remove the code.";
-    } else {
-      discount = offer.discount;
-    }
-  }
+  const earlyBird = coupons.find((coupon) => coupon.kind === "earlyBird");
+  const ambassador = coupons.find((coupon) => coupon.kind === "ambassador");
+  const discount = earlyBird?.discount ?? 0;
   const amount = baseAmount - discount;
+  const couponPending = !!couponDraft.trim() || couponApplying;
   const canPay =
     !!catalogue?.salesOpen &&
     !!selectedStack?.available &&
-    !earlyBirdError &&
+    !couponPending &&
     scriptReady &&
     verifiedEmail === normalizeStudent(student).email &&
     !!verification?.verified;
+  function updateCouponDraft(value: string) {
+    setCouponDraft(value);
+    setCouponError("");
+  }
+  function removeCoupon(code: string) {
+    setCoupons((current) => current.filter((coupon) => coupon.code !== code));
+    setCouponError("");
+  }
+  async function applyCoupon() {
+    const code = couponDraft.trim().toUpperCase();
+    if (!code || busy || inFlight.current) return;
+    if (coupons.some((coupon) => coupon.code === code)) {
+      setCouponDraft("");
+      setCouponError("This coupon is already applied.");
+      return;
+    }
+    inFlight.current = true;
+    setCouponApplying(true);
+    setCouponError("");
+    try {
+      const coupon = await request<AppliedCoupon>(
+        "/api/coupons/validate",
+        { code },
+        null,
+      );
+      if (coupons.some((applied) => applied.kind === coupon.kind)) {
+        setCouponError("These coupons can’t be used together.");
+        return;
+      }
+      setCoupons((current) =>
+        current.some((applied) => applied.kind === coupon.kind)
+          ? current
+          : [...current, coupon],
+      );
+      setCouponDraft("");
+    } catch (error) {
+      setCouponError(
+        error instanceof RequestError
+          ? error.message
+          : "Couldn’t check this coupon. Try again.",
+      );
+    } finally {
+      setCouponApplying(false);
+      inFlight.current = false;
+    }
+  }
   async function verifyPayment(result: RazorpayResult) {
     setBusy(true);
     setMessage("Verifying your payment…");
@@ -489,8 +525,8 @@ export default function useRegistrationForm(apiUrl: string) {
         expectedAmount: amount,
         idempotencyKey: active.key,
         verificationId: verification?.verificationId,
-        ambassadorCode: normalizeAmbassadorCode(ambassadorCode),
-        earlyBirdCode: promoCode,
+        ambassadorCode: ambassador?.code ?? "",
+        earlyBirdCode: earlyBird?.code ?? "",
       });
       active.registrationId = result.registrationId;
       saveSession(active);
@@ -511,8 +547,17 @@ export default function useRegistrationForm(apiUrl: string) {
         error instanceof RequestError &&
         [400, 409, 415, 422].includes(error.status)
       ) {
-        if (error.code === "early_bird_unavailable") {
-          setEarlyBirdCode("");
+        const unavailable =
+          error.code === "early_bird_unavailable"
+            ? earlyBird
+            : error.code === "ambassador_code_unavailable"
+              ? ambassador
+              : undefined;
+        if (unavailable) {
+          removeCoupon(unavailable.code);
+          setMessage(
+            "A coupon is no longer available. Review the total before paying.",
+          );
           active.checkoutStarted = false;
           saveSession(active);
         }
@@ -568,8 +613,8 @@ export default function useRegistrationForm(apiUrl: string) {
     setVerifiedEmail("");
     setCode("");
     setCodeError("");
-    setAmbassadorCode("");
-    setEarlyBirdCode("");
+    setCoupons([]);
+    updateCouponDraft("");
     setStudent(emptyStudent);
     setStep(0);
     setErrors({});
@@ -590,16 +635,18 @@ export default function useRegistrationForm(apiUrl: string) {
     setCode,
     codeError,
     setCodeError,
-    ambassadorCode,
-    setAmbassadorCode,
-    earlyBirdCode,
-    setEarlyBirdCode,
-    earlyBirdError,
-    loadCatalogue,
+    couponDraft,
+    updateCouponDraft,
+    coupons,
+    couponError,
+    couponApplying,
+    couponPending,
+    applyCoupon,
+    removeCoupon,
     emailVerified:
       verifiedEmail === normalizeStudent(student).email &&
       !!verification?.verified,
-    busy,
+    busy: busy || couponApplying,
     scriptReady,
     setScriptReady,
     scriptFailed,
