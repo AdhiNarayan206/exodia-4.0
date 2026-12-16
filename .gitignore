@@ -43,7 +43,7 @@ Thumbs.db
 planning/
 .editorconfig
 AGENTS.md
-
+.agent
 scripts/
 worker/
 docs/
