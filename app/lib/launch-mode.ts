@@ -1,6 +1,8 @@
 import { registrationApiUrl } from "@/app/lib/registration-api";
 
 export async function isAmbassadorOnly() {
+  if (process.env.EXODIA_AMBASSADOR_ONLY === "false") return false;
+
   try {
     const response = await fetch(`${registrationApiUrl}/api/launch-mode`, {
       cache: "no-store",

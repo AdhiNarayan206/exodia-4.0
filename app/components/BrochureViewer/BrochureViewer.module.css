@@ -1,0 +1,590 @@
+.viewer {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.stageColumn,
+.indexColumn {
+  min-width: 0;
+}
+
+.folioFrame {
+  display: grid;
+  gap: 0.875rem;
+  padding: 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--color-cameo) 22%, transparent);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface) 88%, var(--color-background)),
+    color-mix(in srgb, var(--color-cinder) 96%, var(--color-background))
+  );
+  box-shadow: 0 22px 48px color-mix(in srgb, var(--color-void) 42%, transparent);
+}
+
+.folioTopbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-cameo) 14%, transparent);
+}
+
+.folioMeta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 0.75rem;
+}
+
+.folioIndex {
+  color: var(--color-gold);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.folioTitle {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-synthesis: none;
+  letter-spacing: -0.02em;
+}
+
+.expandButton {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-cameo) 22%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-cameo);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.expandButton:hover,
+.expandButton:focus-visible {
+  border-color: var(--color-gold);
+  background: color-mix(in srgb, var(--color-gold) 10%, transparent);
+  color: var(--color-gold);
+}
+
+.sheetButton {
+  display: block;
+  width: min(100%, calc(min(68svh, 42rem) * 1369 / 1937));
+  margin-inline: auto;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-cameo) 16%, transparent);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--color-background);
+  cursor: zoom-in;
+  transition: border-color 220ms ease;
+}
+
+.sheetButton:hover,
+.sheetButton:focus-visible {
+  border-color: color-mix(in srgb, var(--color-gold) 65%, transparent);
+}
+
+.sheetStage {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1369 / 1937;
+  place-items: center;
+  overflow: hidden;
+}
+
+.sheetImage {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 200ms ease;
+}
+
+.imagePending {
+  opacity: 0;
+}
+
+.loadingSheet {
+  grid-area: 1 / 1;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.stageControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-cameo) 14%, transparent);
+}
+
+.navButton {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease;
+}
+
+.navButton:hover,
+.navButton:focus-visible {
+  background: color-mix(in srgb, var(--color-gold) 10%, transparent);
+  color: var(--color-gold);
+}
+
+.stageHint {
+  display: none;
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+}
+
+.indexColumn {
+  display: grid;
+  min-width: 0;
+}
+
+.indexPanel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.indexHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.25rem;
+}
+
+.indexEyebrow {
+  color: var(--color-gold);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.indexCount {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pageList {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.25rem 0.25rem 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-cameo) 28%, transparent)
+    transparent;
+  list-style: none;
+}
+
+.pageItem {
+  flex: 0 0 auto;
+  width: 11.5rem;
+  scroll-snap-align: start;
+}
+
+.pageCard {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-cameo) 16%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-cinder) 88%, transparent);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    transform 200ms ease;
+}
+
+.pageCard:hover,
+.pageCard:focus-visible {
+  border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+}
+
+.pageCardActive {
+  border-color: var(--color-gold);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-plum) 48%, var(--color-surface)),
+    color-mix(in srgb, var(--color-surface) 92%, var(--color-cinder))
+  );
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-void) 34%, transparent);
+}
+
+.thumbFrame {
+  display: block;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-cameo) 18%, transparent);
+  border-radius: 6px;
+  background: var(--color-background);
+  aspect-ratio: 1369 / 1937;
+}
+
+.thumbImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pageCopy {
+  display: grid;
+  min-width: 0;
+  gap: 0.125rem;
+}
+
+.pageTag {
+  color: var(--color-gold);
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pageTitle {
+  overflow: hidden;
+  color: var(--color-paper-light);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageSummary {
+  display: none;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.lightbox {
+  position: fixed;
+  width: min(94vw, 68rem);
+  max-width: none;
+  max-height: 95svh;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.lightbox::backdrop {
+  background: color-mix(in srgb, var(--color-void) 92%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.lightboxContent {
+  width: 100%;
+}
+
+.lightboxHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.lightboxHeader > p {
+  color: var(--color-gold);
+  font-size: 0.5625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.lightboxActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lightboxDownload {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  border-radius: 999px;
+  color: var(--color-text);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.lightboxDownload > span:last-child {
+  color: var(--color-gold);
+}
+
+.lightboxDownload:hover,
+.lightboxDownload:focus-visible {
+  border-color: var(--color-gold);
+  color: var(--color-paper-light);
+}
+
+.close {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover,
+.close:focus-visible {
+  color: var(--color-gold);
+}
+
+.lightboxFigure {
+  margin: 0;
+}
+
+.lightboxStage {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: min(72svh, 54rem);
+  min-height: 0;
+  place-items: center;
+  overflow: hidden;
+}
+
+.fullImage {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: opacity 180ms ease;
+}
+
+.lightboxCaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.lightboxCaption h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -0.035em;
+}
+
+.lightboxCaption > p {
+  flex-shrink: 0;
+  color: var(--color-gold);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lightboxCaption > p > span {
+  color: var(--color-text-muted);
+}
+
+.lightboxNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-cameo) 22%, transparent);
+}
+
+.lightboxNav > button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.lightboxNav > button:hover,
+.lightboxNav > button:focus-visible {
+  color: var(--color-gold);
+}
+
+.lightboxNav > button > span {
+  font-size: 1.25rem;
+}
+
+.lightboxNav > p {
+  display: none;
+  color: var(--color-text-muted);
+  font-size: 0.625rem;
+}
+
+@media (min-width: 600px) {
+  .folioFrame {
+    padding: 1.125rem;
+  }
+
+  .stageHint,
+  .lightboxNav > p {
+    display: block;
+  }
+
+  .pageItem {
+    width: 14rem;
+  }
+
+  .pageSummary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (min-width: 900px) {
+  .viewer {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: stretch;
+    gap: clamp(1.75rem, 3.5vw, 3rem);
+    margin-top: 2.5rem;
+  }
+
+  .sheetButton {
+    width: min(100%, calc(min(70svh, 42rem) * 1369 / 1937));
+  }
+
+  .indexColumn {
+    position: relative;
+  }
+
+  .indexPanel {
+    position: absolute;
+    inset: 0;
+    gap: 0.875rem;
+    padding: 1.125rem;
+    border: 1px solid color-mix(in srgb, var(--color-cameo) 22%, transparent);
+    border-radius: 14px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-surface) 88%, var(--color-background)),
+      color-mix(in srgb, var(--color-cinder) 96%, var(--color-background))
+    );
+    box-shadow: 0 22px 48px
+      color-mix(in srgb, var(--color-void) 42%, transparent);
+  }
+
+  .indexHeader {
+    min-height: 44px;
+    align-items: center;
+    padding-inline: 0;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--color-cameo) 14%, transparent);
+  }
+
+  .pageList {
+    display: grid;
+    align-content: start;
+    gap: 0.625rem;
+    padding: 0.25rem 0.5rem 0.25rem 0.125rem;
+    overflow-x: visible;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: 0.25rem;
+    scroll-snap-type: none;
+  }
+
+  .pageItem {
+    width: 100%;
+  }
+
+  .pageCard {
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    padding: 0.625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expandButton,
+  .sheetButton,
+  .sheetImage,
+  .navButton,
+  .pageCard,
+  .fullImage {
+    transition: none;
+  }
+}

@@ -1,0 +1,180 @@
+.brochure {
+  position: relative;
+  display: grid;
+  align-content: center;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(3.5rem, 7svh, 5.5rem) 0;
+  background: var(--color-background);
+}
+
+.brochure:focus {
+  outline: none;
+}
+
+.atmosphere {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  mask-image: var(--section-atmosphere-mask);
+  background:
+    radial-gradient(
+      ellipse at 22% 30%,
+      color-mix(in srgb, var(--color-plum) 42%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 82% 72%,
+      color-mix(in srgb, var(--color-accent) 12%, transparent),
+      transparent 54%
+    );
+}
+
+.atmosphere::after {
+  position: absolute;
+  inset: 0;
+  background: url("/assets/stack/paper-grain.webp");
+  opacity: 0.04;
+  content: "";
+}
+
+.inner {
+  width: min(100% - 2.5rem, 74rem);
+  margin: 0 auto;
+}
+
+.header {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.titleBlock {
+  min-width: 0;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-gold);
+  font-size: 0.5625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.eyebrow > span {
+  display: block;
+  width: 1.75rem;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-gold) 55%, transparent);
+}
+
+.heading {
+  margin-top: 0.875rem;
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 8vw, 4.25rem);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.heading > span {
+  color: var(--color-gold);
+}
+
+.metaBlock {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.subtitle {
+  max-width: 40ch;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.downloadLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5625rem 1.0625rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+
+.downloadLink:hover,
+.downloadLink:focus-visible {
+  border-color: var(--color-gold);
+  background: color-mix(in srgb, var(--color-plum) 55%, var(--color-surface));
+  color: var(--color-paper-light);
+  transform: translateY(-1px);
+}
+
+.downloadMeta {
+  padding-left: 0.5rem;
+  border-left: 1px solid color-mix(in srgb, var(--color-cameo) 24%, transparent);
+  color: var(--color-gold);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+}
+
+.downloadLink svg {
+  width: 1rem;
+  height: 1rem;
+  stroke: var(--color-gold);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 600px) {
+  .inner {
+    width: min(100% - 4rem, 74rem);
+  }
+}
+
+@media (min-width: 900px) {
+  .inner {
+    width: min(100% - 6rem, 74rem);
+  }
+
+  .header {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: end;
+    gap: 2.5rem;
+  }
+
+  .metaBlock {
+    justify-items: end;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .downloadLink {
+    transition: none;
+  }
+
+  .downloadLink:hover,
+  .downloadLink:focus-visible {
+    transform: none;
+  }
+}
