@@ -2,15 +2,22 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { BrochureViewerProps } from "./BrochureViewer.types";
-import styles from "./BrochureViewer.module.css";
+import type { BrochurePage } from "@/app/content/brochure";
+import styles from "./BrochureCodex.module.css";
 
-export default function BrochureViewer({
+type Props = {
+  readonly pages: readonly BrochurePage[];
+  readonly downloadHref: string;
+  readonly downloadFilename: string;
+  readonly downloadSizeLabel: string;
+};
+
+export default function BrochureCodex({
   pages,
   downloadHref,
   downloadFilename,
   downloadSizeLabel,
-}: BrochureViewerProps) {
+}: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [loadedSrcs, setLoadedSrcs] = useState<ReadonlySet<string>>(
@@ -49,7 +56,8 @@ export default function BrochureViewer({
 
   useEffect(() => {
     for (const direction of [-1, 1]) {
-      const neighbor = pages[(activeIndex + direction + pages.length) % pages.length];
+      const neighbor =
+        pages[(activeIndex + direction + pages.length) % pages.length];
       const img = new window.Image();
       img.src = neighbor.src;
     }
@@ -86,20 +94,20 @@ export default function BrochureViewer({
           }}
         >
           <div className={styles.folioTopbar}>
-            <span className={styles.folioMeta}>
+            <div className={styles.folioMeta}>
               <span className={styles.folioIndex}>
-                Page {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                {String(activeIndex + 1).padStart(2, "0")} /{" "}
                 {String(pages.length).padStart(2, "0")}
               </span>
-              <span className={styles.folioTitle}>{active.title}</span>
-            </span>
+              <h2 className={styles.folioName}>{active.title}</h2>
+            </div>
             <button
               className={styles.expandButton}
               type="button"
               onClick={(event) => openLightbox(event.currentTarget)}
               aria-label={`Open ${active.title} in full-screen reader`}
             >
-              <span>Full view</span>
+              <span>Full screen</span>
               <span aria-hidden="true">↗</span>
             </button>
           </div>
@@ -157,7 +165,7 @@ export default function BrochureViewer({
         </div>
       </div>
 
-      <aside className={styles.indexColumn} aria-label="Brochure pages">
+      <aside className={styles.indexColumn} aria-label="Brochure contents">
         <div className={styles.indexPanel}>
           <div className={styles.indexHeader}>
             <p className={styles.indexEyebrow}>Contents</p>
@@ -237,7 +245,9 @@ export default function BrochureViewer({
         {isLightboxOpen && (
           <div className={styles.lightboxContent}>
             <header className={styles.lightboxHeader}>
-              <p>Exodia 4.0 · Student Brochure</p>
+              <p className={styles.lightboxKicker}>
+                Exodia 4.0 · Student Brochure
+              </p>
               <div className={styles.lightboxActions}>
                 <a
                   className={styles.lightboxDownload}
@@ -278,7 +288,7 @@ export default function BrochureViewer({
                 />
               </div>
               <figcaption className={styles.lightboxCaption}>
-                <h3 id="brochure-lightbox-title">{active.title}</h3>
+                <h2 id="brochure-lightbox-title">{active.title}</h2>
                 <p aria-live="polite" aria-atomic="true">
                   {String(activeIndex + 1).padStart(2, "0")}{" "}
                   <span>/ {String(pages.length).padStart(2, "0")}</span>
@@ -290,20 +300,14 @@ export default function BrochureViewer({
               className={styles.lightboxNav}
               aria-label="Browse brochure pages"
             >
-              <button
-                type="button"
-                onClick={() => selectPage(activeIndex - 1)}
-              >
+              <button type="button" onClick={() => selectPage(activeIndex - 1)}>
                 <span aria-hidden="true">←</span>Previous
               </button>
               <p>
                 Arrow keys to turn pages<span aria-hidden="true"> · </span>Esc to
                 close
               </p>
-              <button
-                type="button"
-                onClick={() => selectPage(activeIndex + 1)}
-              >
+              <button type="button" onClick={() => selectPage(activeIndex + 1)}>
                 Next<span aria-hidden="true">→</span>
               </button>
             </nav>

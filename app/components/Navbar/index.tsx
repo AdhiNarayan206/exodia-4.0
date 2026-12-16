@@ -18,11 +18,6 @@ const links = [
     description: "Read the Exodia Prophet",
   },
   {
-    href: "#brochure",
-    label: "Brochure",
-    description: "Read the Exodia 4.0 handbook",
-  },
-  {
     href: "#glimpses",
     label: "Glimpses",
     description: "Memories from the great hall",

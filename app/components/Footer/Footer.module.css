@@ -550,11 +550,17 @@
     transform: none;
   }
 }
+.actionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 1rem;
+  margin-top: 0.25rem;
+}
 .ticketLink {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-top: 0.25rem;
   color: var(--color-gold);
   font-size: var(--font-size-caption);
   text-underline-offset: 4px;

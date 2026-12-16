@@ -70,9 +70,14 @@ export default function Footer() {
                 </span>
               </Link>
             </Magnet>
-            <Link className={styles.ticketLink} href="/ticket">
-              Find your ticket ↗
-            </Link>
+            <div className={styles.actionLinks}>
+              <Link className={styles.ticketLink} href="/ticket">
+                Find your ticket ↗
+              </Link>
+              <Link className={styles.ticketLink} href="/brochure">
+                Student brochure ↗
+              </Link>
+            </div>
           </div>
         </div>
 
