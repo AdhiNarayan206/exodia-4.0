@@ -1,10 +1,10 @@
-.brochure {
+﻿.brochure {
   position: relative;
   display: grid;
   align-content: center;
   isolation: isolate;
   overflow: clip;
-  padding: clamp(3.5rem, 7svh, 5.5rem) 0;
+  padding: clamp(3.75rem, 8svh, 6.5rem) 0;
   background: var(--color-background);
 }
 
@@ -17,36 +17,88 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  mask-image: var(--section-atmosphere-mask);
   background:
     radial-gradient(
-      ellipse at 22% 30%,
-      color-mix(in srgb, var(--color-plum) 42%, transparent),
-      transparent 58%
+      ellipse 60% 55% at 20% 25%,
+      color-mix(in srgb, var(--color-plum) 55%, transparent),
+      transparent 70%
     ),
     radial-gradient(
-      ellipse at 82% 72%,
-      color-mix(in srgb, var(--color-accent) 12%, transparent),
-      transparent 54%
+      ellipse 40% 40% at 78% 70%,
+      color-mix(in srgb, var(--color-gold) 10%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 30% 25% at 55% 10%,
+      color-mix(in srgb, #a86a3a 14%, transparent),
+      transparent 70%
     );
+}
+
+.atmosphere::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--color-gold) 18%, transparent) 0 1px, transparent 1px),
+    radial-gradient(circle at 76% 18%, color-mix(in srgb, var(--color-gold) 14%, transparent) 0 1px, transparent 1px),
+    radial-gradient(circle at 84% 62%, color-mix(in srgb, var(--color-gold) 12%, transparent) 0 1px, transparent 1px),
+    radial-gradient(circle at 12% 74%, color-mix(in srgb, var(--color-gold) 10%, transparent) 0 1px, transparent 1px);
+  opacity: 0.9;
+  content: "";
 }
 
 .atmosphere::after {
   position: absolute;
   inset: 0;
   background: url("/assets/stack/paper-grain.webp");
-  opacity: 0.04;
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
   content: "";
 }
 
+.star {
+  position: absolute;
+  color: var(--color-gold);
+  font-size: 0.7rem;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.star::before {
+  content: "✦";
+}
+
+.star:nth-child(1) {
+  top: 8%;
+  right: 14%;
+  font-size: 0.85rem;
+  opacity: 0.45;
+}
+
+.star:nth-child(2) {
+  top: 32%;
+  left: 6%;
+  font-size: 0.55rem;
+  opacity: 0.35;
+}
+
+.star:nth-child(3) {
+  bottom: 12%;
+  right: 8%;
+  font-size: 0.6rem;
+  opacity: 0.3;
+}
+
 .inner {
-  width: min(100% - 2.5rem, 74rem);
+  width: min(100% - 2.5rem, 76rem);
   margin: 0 auto;
 }
 
 .header {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.75rem;
+  align-items: end;
+  margin-bottom: 0.5rem;
 }
 
 .titleBlock {
@@ -57,114 +109,314 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  margin: 0;
   color: var(--color-gold);
-  font-size: 0.5625rem;
-  letter-spacing: 0.18em;
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
-.eyebrow > span {
+.eyebrowRule {
   display: block;
-  width: 1.75rem;
+  width: 2.25rem;
   height: 1px;
-  background: color-mix(in srgb, var(--color-gold) 55%, transparent);
+  flex-shrink: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-gold) 75%, transparent),
+    transparent
+  );
+}
+
+.eyebrowIcon {
+  font-size: 0.625rem;
+  line-height: 1;
+  transform: translateY(-0.02em);
 }
 
 .heading {
-  margin-top: 0.875rem;
+  margin: 1rem 0 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: clamp(2.5rem, 8vw, 4.25rem);
   font-weight: 400;
   font-synthesis: none;
-  letter-spacing: -0.055em;
-  line-height: 1.08;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
 }
 
-.heading > span {
+.headingTop {
+  display: block;
+  font-size: clamp(1.125rem, 2.6vw, 1.75rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-cameo);
+  line-height: 1.2;
+  margin-bottom: 0.35rem;
+}
+
+.headingMain {
+  display: block;
+  font-size: clamp(3.25rem, 9vw, 5.75rem);
+  line-height: 0.9;
+  text-wrap: balance;
+}
+
+.headingAccent {
   color: var(--color-gold);
+  font-style: italic;
+  position: relative;
+}
+
+.tagline {
+  margin: 1.25rem 0 0;
+  max-width: 28rem;
+  color: color-mix(in srgb, var(--color-cameo) 82%, var(--color-gold));
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  text-wrap: pretty;
 }
 
 .metaBlock {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   justify-items: start;
+  align-content: end;
 }
 
 .subtitle {
-  max-width: 40ch;
+  margin: 0;
+  max-width: 34ch;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
-  line-height: 1.65;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  text-wrap: pretty;
 }
 
 .downloadLink {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 52px;
   align-items: center;
-  gap: 0.625rem;
-  padding: 0.5625rem 1.0625rem;
-  border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  gap: 0.875rem;
+  padding: 0.625rem 1.25rem 0.625rem 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 38%, transparent);
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface) 92%, transparent),
+    color-mix(in srgb, var(--color-cinder) 96%, transparent)
+  );
   color: var(--color-text);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
   text-decoration: none;
-  text-transform: uppercase;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-gold) 10%, transparent) inset,
+    0 10px 24px color-mix(in srgb, var(--color-void) 28%, transparent);
   transition:
     border-color 220ms ease,
     background-color 220ms ease,
-    color 220ms ease,
-    transform 220ms ease;
+    transform 220ms ease,
+    box-shadow 220ms ease;
 }
 
 .downloadLink:hover,
 .downloadLink:focus-visible {
-  border-color: var(--color-gold);
-  background: color-mix(in srgb, var(--color-plum) 55%, var(--color-surface));
-  color: var(--color-paper-light);
-  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-gold) 75%, transparent);
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-gold) 18%, transparent) inset,
+    0 16px 32px color-mix(in srgb, var(--color-void) 36%, transparent);
 }
 
-.downloadMeta {
-  padding-left: 0.5rem;
-  border-left: 1px solid color-mix(in srgb, var(--color-cameo) 24%, transparent);
+.downloadSeal {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--color-gold) 35%, var(--color-plum)),
+    color-mix(in srgb, var(--color-plum) 85%, var(--color-cinder))
+  );
+  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
   color: var(--color-gold);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
 }
 
-.downloadLink svg {
-  width: 1rem;
-  height: 1rem;
-  stroke: var(--color-gold);
-  stroke-width: 1.75;
+.downloadSeal svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke: currentColor;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
+.downloadText {
+  display: grid;
+  gap: 0.15rem;
+  text-align: left;
+}
+
+.downloadLabel {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-paper-light);
+}
+
+.downloadMeta {
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--color-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.viewerShell {
+  position: relative;
+  margin-top: clamp(1.75rem, 4vw, 2.75rem);
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid color-mix(in srgb, var(--color-cameo) 14%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface) 22%, transparent),
+    color-mix(in srgb, var(--color-cinder) 35%, transparent)
+  );
+}
+
+.viewerShell::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 10%, transparent);
+  pointer-events: none;
+}
+
+.shellLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0 0 0.5rem;
+  padding: 0.25rem 0 0.75rem;
+  color: color-mix(in srgb, var(--color-gold) 72%, var(--color-cameo));
+  font-family: var(--font-heading);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.shellLabel span {
+  color: color-mix(in srgb, var(--color-gold) 45%, transparent);
+}
+
+.shellCorner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  color: color-mix(in srgb, var(--color-gold) 55%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.shellCorner::before,
+.shellCorner::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+
+.shellCorner::before {
+  width: 100%;
+  height: 1px;
+}
+
+.shellCorner::after {
+  width: 1px;
+  height: 100%;
+}
+
+.shellCorner[data-corner="tl"] {
+  top: 10px;
+  left: 10px;
+}
+.shellCorner[data-corner="tl"]::before,
+.shellCorner[data-corner="tl"]::after {
+  top: 0;
+  left: 0;
+}
+
+.shellCorner[data-corner="tr"] {
+  top: 10px;
+  right: 10px;
+}
+.shellCorner[data-corner="tr"]::before {
+  top: 0;
+  right: 0;
+}
+.shellCorner[data-corner="tr"]::after {
+  top: 0;
+  right: 0;
+}
+
+.shellCorner[data-corner="bl"] {
+  bottom: 10px;
+  left: 10px;
+}
+.shellCorner[data-corner="bl"]::before {
+  bottom: 0;
+  left: 0;
+}
+.shellCorner[data-corner="bl"]::after {
+  bottom: 0;
+  left: 0;
+}
+
+.shellCorner[data-corner="br"] {
+  bottom: 10px;
+  right: 10px;
+}
+.shellCorner[data-corner="br"]::before {
+  bottom: 0;
+  right: 0;
+}
+.shellCorner[data-corner="br"]::after {
+  bottom: 0;
+  right: 0;
+}
+
 @media (min-width: 600px) {
   .inner {
-    width: min(100% - 4rem, 74rem);
+    width: min(100% - 4rem, 76rem);
   }
 }
 
 @media (min-width: 900px) {
   .inner {
-    width: min(100% - 6rem, 74rem);
+    width: min(100% - 6rem, 76rem);
   }
 
   .header {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    align-items: end;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
     gap: 2.5rem;
+    align-items: end;
   }
 
   .metaBlock {
     justify-items: end;
     text-align: right;
+    padding-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    margin-left: auto;
+  }
+
+  .downloadText {
+    text-align: left;
   }
 }
 
