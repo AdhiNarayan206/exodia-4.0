@@ -298,9 +298,6 @@ export default function BrochureCodex({
                 />
               )}
             </div>
-            <span className={styles.sheetHint}>
-              Tap page to open full view · Swipe or use arrows to flip
-            </span>
           </button>
         </div>
 
@@ -335,9 +332,6 @@ export default function BrochureCodex({
             </span>
             <span>Previous</span>
           </button>
-          <p className={styles.stageHint}>
-            {active.summary}
-          </p>
           <button
             className={styles.navButton}
             type="button"
@@ -393,7 +387,7 @@ export default function BrochureCodex({
                   href={downloadHref}
                   download={downloadFilename}
                 >
-                  <span>Download</span>
+                  <span>Download PDF</span>
                   <span aria-hidden="true">({downloadSizeLabel})</span>
                 </a>
                 <button
@@ -445,10 +439,6 @@ export default function BrochureCodex({
               >
                 <span aria-hidden="true">←</span>Previous
               </button>
-              <p>
-                Arrow keys to turn pages<span aria-hidden="true"> · </span>Esc to
-                close
-              </p>
               <button
                 type="button"
                 onClick={() => turnToPage(activeIndex + 1, 1)}
