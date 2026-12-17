@@ -12,6 +12,14 @@ type Props = {
   readonly downloadSizeLabel: string;
 };
 
+type FlipState = {
+  readonly outgoingIndex: number;
+  readonly direction: 1 | -1;
+  readonly key: number;
+};
+
+const FLIP_DURATION_MS = 360;
+
 export default function BrochureCodex({
   pages,
   downloadHref,
@@ -19,15 +27,21 @@ export default function BrochureCodex({
   downloadSizeLabel,
 }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [flipState, setFlipState] = useState<FlipState | null>(null);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [loadedSrcs, setLoadedSrcs] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
   const dialogRef = useRef<HTMLDialogElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const flipTimerRef = useRef<number | null>(null);
+  const flipKeyRef = useRef(0);
+  const preloadedRef = useRef<Set<string>>(new Set());
+  const pointerStartXRef = useRef<number | null>(null);
+  const suppressOpenRef = useRef(false);
 
   const active = pages[activeIndex];
+  const outgoing = flipState ? pages[flipState.outgoingIndex] : null;
   const isImageLoaded = loadedSrcs.has(active.src);
 
   const markLoaded = (src: string) => {
@@ -55,22 +69,71 @@ export default function BrochureCodex({
   }, [isLightboxOpen]);
 
   useEffect(() => {
-    for (const direction of [-1, 1]) {
+    let cancelled = false;
+    for (const offset of [-1, 1, 2]) {
       const neighbor =
-        pages[(activeIndex + direction + pages.length) % pages.length];
+        pages[(activeIndex + offset + pages.length) % pages.length];
+      if (preloadedRef.current.has(neighbor.src)) continue;
+      preloadedRef.current.add(neighbor.src);
       const img = new window.Image();
+      img.decoding = "async";
       img.src = neighbor.src;
+      const decodePromise =
+        typeof img.decode === "function" ? img.decode() : Promise.resolve();
+      void decodePromise.then(
+        () => {
+          if (!cancelled) markLoaded(neighbor.src);
+        },
+        () => {
+          /* Ignore decode errors; browser falls back to normal image load. */
+        },
+      );
     }
+    return () => {
+      cancelled = true;
+    };
   }, [activeIndex, pages]);
 
-  const selectPage = (nextIndex: number) => {
-    const normalized = (nextIndex + pages.length) % pages.length;
+  useEffect(() => {
+    return () => {
+      if (flipTimerRef.current !== null) {
+        window.clearTimeout(flipTimerRef.current);
+      }
+    };
+  }, []);
+
+  const turnToPage = (targetIndex: number, explicitDirection?: 1 | -1) => {
+    const normalized = (targetIndex + pages.length) % pages.length;
+    if (normalized === activeIndex) return;
+
+    const direction: 1 | -1 =
+      explicitDirection ?? (normalized > activeIndex ? 1 : -1);
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (flipTimerRef.current !== null) {
+      window.clearTimeout(flipTimerRef.current);
+      flipTimerRef.current = null;
+    }
+
+    if (!prefersReducedMotion) {
+      flipKeyRef.current += 1;
+      setFlipState({
+        outgoingIndex: activeIndex,
+        direction,
+        key: flipKeyRef.current,
+      });
+      flipTimerRef.current = window.setTimeout(() => {
+        setFlipState(null);
+        flipTimerRef.current = null;
+      }, FLIP_DURATION_MS);
+    } else {
+      setFlipState(null);
+    }
+
     setActiveIndex(normalized);
-    thumbRefs.current[normalized]?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "nearest",
-    });
   };
 
   const openLightbox = (trigger: HTMLElement) => {
@@ -78,44 +141,103 @@ export default function BrochureCodex({
     setIsLightboxOpen(true);
   };
 
+  const basePage =
+    flipState?.direction === -1 && outgoing ? outgoing : active;
+  const turningPage =
+    flipState?.direction === 1
+      ? outgoing
+      : flipState?.direction === -1
+        ? active
+        : null;
+
   return (
     <div className={styles.viewer}>
-      <div className={styles.stageColumn}>
-        <div
-          className={styles.folioFrame}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowLeft") {
-              event.preventDefault();
-              selectPage(activeIndex - 1);
-            } else if (event.key === "ArrowRight") {
-              event.preventDefault();
-              selectPage(activeIndex + 1);
-            }
-          }}
-        >
-          <div className={styles.folioTopbar}>
-            <div className={styles.folioMeta}>
+      <div
+        className={styles.folioFrame}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            turnToPage(activeIndex - 1, -1);
+          } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            turnToPage(activeIndex + 1, 1);
+          }
+        }}
+      >
+        <div className={styles.folioTopbar}>
+          <div className={styles.folioMeta}>
+            <p className={styles.chapterMark}>
+              <span className={styles.chapterGem} aria-hidden="true" />
+              <span>
+                {activeIndex === 0
+                  ? "Frontispiece"
+                  : `Chapter ${String(activeIndex).padStart(2, "0")}`}
+              </span>
+            </p>
+            <p className={styles.folioTitle}>
               <span className={styles.folioIndex}>
                 {String(activeIndex + 1).padStart(2, "0")} /{" "}
                 {String(pages.length).padStart(2, "0")}
               </span>
-              <h2 className={styles.folioName}>{active.title}</h2>
-            </div>
+              <span className={styles.folioName}>{active.title}</span>
+            </p>
+          </div>
+          <div className={styles.folioActions}>
+            <a
+              className={styles.downloadAction}
+              href={downloadHref}
+              download={downloadFilename}
+            >
+              <span>PDF</span>
+              <span className={styles.downloadSize}>{downloadSizeLabel}</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
+              </svg>
+            </a>
             <button
               className={styles.expandButton}
               type="button"
               onClick={(event) => openLightbox(event.currentTarget)}
               aria-label={`Open ${active.title} in full-screen reader`}
             >
-              <span>Full screen</span>
-              <span aria-hidden="true">↗</span>
+              <span>Full view</span>
+              <span className={styles.expandIcon} aria-hidden="true">
+                ↗
+              </span>
             </button>
           </div>
+        </div>
 
+        <div className={styles.bookDesk}>
           <button
             className={styles.sheetButton}
             type="button"
-            onClick={(event) => openLightbox(event.currentTarget)}
+            onPointerDown={(event) => {
+              pointerStartXRef.current = event.clientX;
+              suppressOpenRef.current = false;
+            }}
+            onPointerUp={(event) => {
+              if (pointerStartXRef.current === null) return;
+              const delta = event.clientX - pointerStartXRef.current;
+              pointerStartXRef.current = null;
+              if (Math.abs(delta) > 42) {
+                suppressOpenRef.current = true;
+                turnToPage(
+                  activeIndex + (delta < 0 ? 1 : -1),
+                  delta < 0 ? 1 : -1,
+                );
+              }
+            }}
+            onPointerCancel={() => {
+              pointerStartXRef.current = null;
+            }}
+            onClick={(event) => {
+              if (suppressOpenRef.current) {
+                suppressOpenRef.current = false;
+                return;
+              }
+              openLightbox(event.currentTarget);
+            }}
             aria-label={`Inspect brochure page ${activeIndex + 1}: ${active.title}`}
           >
             <div className={styles.sheetStage} aria-busy={!isImageLoaded}>
@@ -124,95 +246,111 @@ export default function BrochureCodex({
                   Loading page<span aria-hidden="true">…</span>
                 </span>
               )}
+
               <Image
-                key={active.id}
-                className={`${styles.sheetImage} ${!isImageLoaded ? styles.imagePending : ""}`}
-                src={active.src}
-                alt={active.alt}
-                width={active.width}
-                height={active.height}
+                key={basePage.id}
+                className={`${styles.sheetImage} ${basePage.id === active.id && !isImageLoaded ? styles.imagePending : ""}`}
+                src={basePage.src}
+                alt={basePage.alt}
+                width={basePage.width}
+                height={basePage.height}
                 sizes="(min-width: 900px) 520px, 92vw"
                 loading={activeIndex === 0 ? "eager" : "lazy"}
-                onLoad={() => markLoaded(active.src)}
+                decoding="async"
+                onLoad={() => markLoaded(basePage.src)}
                 unoptimized
               />
-            </div>
-          </button>
 
-          <div className={styles.stageControls}>
-            <button
-              className={styles.navButton}
-              type="button"
-              onClick={() => selectPage(activeIndex - 1)}
-              aria-label="Previous brochure page"
-            >
-              <span aria-hidden="true">←</span>
-              <span>Previous</span>
-            </button>
-            <p className={styles.stageHint}>
-              Click page to zoom<span aria-hidden="true"> · </span>Arrow keys
-            </p>
-            <button
-              className={styles.navButton}
-              type="button"
-              onClick={() => selectPage(activeIndex + 1)}
-              aria-label="Next brochure page"
-            >
-              <span>Next</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          </div>
+              {flipState && turningPage && (
+                <div
+                  key={`flip-${flipState.key}`}
+                  className={`${styles.flipLeaf} ${
+                    flipState.direction === 1
+                      ? styles.flipForward
+                      : styles.flipBackward
+                  }`}
+                  aria-hidden="true"
+                >
+                  <Image
+                    className={styles.flipImage}
+                    src={turningPage.src}
+                    alt=""
+                    width={turningPage.width}
+                    height={turningPage.height}
+                    sizes="(min-width: 900px) 520px, 92vw"
+                    loading="eager"
+                    decoding="async"
+                    unoptimized
+                  />
+                  <span className={styles.leafShade} />
+                </div>
+              )}
+
+              {flipState && (
+                <span
+                  key={`shadow-${flipState.key}`}
+                  className={`${styles.spineShadow} ${
+                    flipState.direction === 1
+                      ? styles.spineShadowForward
+                      : styles.spineShadowBackward
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+            <span className={styles.sheetHint}>
+              Tap page to open full view · Swipe or use arrows to flip
+            </span>
+          </button>
+        </div>
+
+        <nav className={styles.pageDots} aria-label="Jump to brochure page">
+          {pages.map((page, index) => {
+            const isCurrent = index === activeIndex;
+            return (
+              <button
+                key={page.id}
+                type="button"
+                className={`${styles.dotButton} ${isCurrent ? styles.dotActive : ""}`}
+                onClick={() => turnToPage(index)}
+                aria-label={`Page ${index + 1}: ${page.title}`}
+                aria-current={isCurrent ? "page" : undefined}
+                title={`${index === 0 ? "Cover" : `Page ${page.pageNumber}`}: ${page.title}`}
+              >
+                <span className={styles.dotIndicator} aria-hidden="true" />
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className={styles.stageControls}>
+          <button
+            className={styles.navButton}
+            type="button"
+            onClick={() => turnToPage(activeIndex - 1, -1)}
+            aria-label="Previous brochure page"
+          >
+            <span className={styles.navArrow} aria-hidden="true">
+              ←
+            </span>
+            <span>Previous</span>
+          </button>
+          <p className={styles.stageHint}>
+            {active.summary}
+          </p>
+          <button
+            className={styles.navButton}
+            type="button"
+            onClick={() => turnToPage(activeIndex + 1, 1)}
+            aria-label="Next brochure page"
+          >
+            <span>Next</span>
+            <span className={styles.navArrow} aria-hidden="true">
+              →
+            </span>
+          </button>
         </div>
       </div>
-
-      <aside className={styles.indexColumn} aria-label="Brochure contents">
-        <div className={styles.indexPanel}>
-          <div className={styles.indexHeader}>
-            <p className={styles.indexEyebrow}>Contents</p>
-            <p className={styles.indexCount}>
-              {String(pages.length).padStart(2, "0")} Pages · WebP
-            </p>
-          </div>
-
-          <ol className={styles.pageList}>
-            {pages.map((page, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <li key={page.id} className={styles.pageItem}>
-                  <button
-                    ref={(el) => {
-                      thumbRefs.current[index] = el;
-                    }}
-                    type="button"
-                    className={`${styles.pageCard} ${isActive ? styles.pageCardActive : ""}`}
-                    onClick={() => selectPage(index)}
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    <span className={styles.thumbFrame}>
-                      <Image
-                        className={styles.thumbImage}
-                        src={page.thumbnail}
-                        alt=""
-                        width={280}
-                        height={396}
-                        loading="lazy"
-                        unoptimized
-                      />
-                    </span>
-                    <span className={styles.pageCopy}>
-                      <span className={styles.pageTag}>
-                        {index === 0 ? "Cover" : `Page ${page.pageNumber}`}
-                      </span>
-                      <span className={styles.pageTitle}>{page.title}</span>
-                      <span className={styles.pageSummary}>{page.summary}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </aside>
 
       <dialog
         ref={dialogRef}
@@ -238,7 +376,8 @@ export default function BrochureCodex({
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
             event.stopPropagation();
-            selectPage(activeIndex + (event.key === "ArrowRight" ? 1 : -1));
+            const dir = event.key === "ArrowRight" ? 1 : -1;
+            turnToPage(activeIndex + dir, dir);
           }
         }}
       >
@@ -300,14 +439,20 @@ export default function BrochureCodex({
               className={styles.lightboxNav}
               aria-label="Browse brochure pages"
             >
-              <button type="button" onClick={() => selectPage(activeIndex - 1)}>
+              <button
+                type="button"
+                onClick={() => turnToPage(activeIndex - 1, -1)}
+              >
                 <span aria-hidden="true">←</span>Previous
               </button>
               <p>
                 Arrow keys to turn pages<span aria-hidden="true"> · </span>Esc to
                 close
               </p>
-              <button type="button" onClick={() => selectPage(activeIndex + 1)}>
+              <button
+                type="button"
+                onClick={() => turnToPage(activeIndex + 1, 1)}
+              >
                 Next<span aria-hidden="true">→</span>
               </button>
             </nav>

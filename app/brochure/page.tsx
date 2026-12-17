@@ -52,19 +52,6 @@ export default function BrochurePage() {
               Ten pages covering Exodia 4.0 — event overview, the three
               technical stacks, past highlights, and coordinator contacts.
             </p>
-            <a
-              className={styles.downloadButton}
-              href={brochureDocument.href}
-              download={brochureDocument.filename}
-            >
-              <span>Download PDF</span>
-              <span className={styles.downloadSize}>
-                {brochureDocument.sizeLabel}
-              </span>
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" />
-              </svg>
-            </a>
           </div>
         </header>
 

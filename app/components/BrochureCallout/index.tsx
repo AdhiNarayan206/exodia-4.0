@@ -19,21 +19,31 @@ export default function BrochureCallout() {
             />
           </span>
 
-          <span className={styles.copy}>
+          <span className={styles.head}>
             <h2 className={styles.title} id="brochure-callout-title">
               Student <span>brochure.</span>
             </h2>
-            <p className={styles.description}>
-              Ten pages covering the Exodia 4.0 overview, three technical
-              stacks, highlights, and coordinator contacts — plus a compact 1.9 MB
-              PDF download.
-            </p>
+            <span className={styles.meta}>10 pages · 1.9 MB PDF</span>
           </span>
 
+          <p className={styles.description}>
+            Event overview, three technical stacks, past highlights, and
+            coordinator contacts.
+          </p>
+
           <span className={styles.cta}>
-            <span>Read brochure</span>
-            <span className={styles.ctaArrow} aria-hidden="true">
-              ↗
+            <span className={styles.ctaLabel}>Read brochure</span>
+            <span className={styles.ctaDisc} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
+              <svg
+                className={styles.arrowCopy}
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
             </span>
           </span>
         </Link>
